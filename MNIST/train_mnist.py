@@ -89,9 +89,8 @@ def main():
                     delta.requires_grad = True
                     output = model(X + delta)
                     loss = criterion(output, y)
-                    opt.zero_grad()
-                    loss.backward()
-                    grad = delta.grad.detach()
+                    # Use only this step's gradient. The optimizer does not own delta.
+                    grad, = torch.autograd.grad(loss, delta)
                     I = output.max(1)[1] == y
                     delta.data[I] = torch.clamp(delta + args.alpha * torch.sign(grad), -args.epsilon, args.epsilon)[I]
                     delta.data[I] = torch.max(torch.min(1-X, delta.data), 0-X)[I]
